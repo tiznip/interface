@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Heart, MessageCircle, Repeat2, Share } from 'lucide-react';
+import { Heart, MessageCircle, Repeat2, Share, BookOpen } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
+import FullBlogPost from './FullBlogPost';
 
 interface BlogPostProps {
   id: string;
@@ -31,8 +33,10 @@ export default function BlogPost({
   image,
   tags = []
 }: BlogPostProps) {
+  const { isAuthenticated } = useAuth();
   const [isLiked, setIsLiked] = useState(false);
   const [likesCount, setLikesCount] = useState(initialLikes);
+  const [showFullPost, setShowFullPost] = useState(false);
 
   const handleLike = () => {
     if (isLiked) {
@@ -66,6 +70,19 @@ export default function BlogPost({
         {/* Content */}
         <div className="mb-4">
           <p className="text-card-foreground leading-relaxed mb-3">{content}</p>
+          
+          {/* Read more button for authenticated users */}
+          {isAuthenticated && (
+            <Button
+              variant="ghost"
+              onClick={() => setShowFullPost(true)}
+              className="p-0 h-auto text-primary hover:text-primary/80 mb-3 font-normal"
+              data-testid={`button-read-more-${id}`}
+            >
+              <BookOpen className="h-4 w-4 mr-1" />
+              Читать полностью
+            </Button>
+          )}
           
           {/* Tags */}
           {tags.length > 0 && (
@@ -139,6 +156,13 @@ export default function BlogPost({
           </Button>
         </div>
       </CardContent>
+
+      {/* Full post modal */}
+      <FullBlogPost
+        postId={id}
+        isOpen={showFullPost}
+        onClose={() => setShowFullPost(false)}
+      />
     </Card>
   );
 }
