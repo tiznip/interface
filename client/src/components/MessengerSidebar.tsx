@@ -6,6 +6,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ChevronLeft, ChevronRight, Maximize2, Minimize2, Send, X } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import MessageInput from './MessageInput';
 
 interface Message {
   id: string;
@@ -30,7 +31,6 @@ export default function MessengerSidebar({
   onClose 
 }: MessengerSidebarProps) {
   const { isAuthenticated } = useAuth();
-  const [newMessage, setNewMessage] = useState('');
   const [messages, setMessages] = useState<Message[]>([
     // todo: remove mock functionality - demo messages
     {
@@ -59,29 +59,6 @@ export default function MessengerSidebar({
     }
   ]);
 
-  const handleSendMessage = () => {
-    if (!newMessage.trim()) return;
-    
-    const message: Message = {
-      id: Date.now().toString(),
-      author: 'Вы',
-      avatar: '/assets/avatar-you.jpg',
-      content: newMessage,
-      timestamp: new Date().toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' }),
-      isOwn: true
-    };
-    
-    setMessages(prev => [...prev, message]);
-    setNewMessage('');
-    console.log('Message sent:', newMessage);
-  };
-
-  const handleKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      handleSendMessage();
-    }
-  };
 
   if (isCollapsed) {
     return (
@@ -170,24 +147,22 @@ export default function MessengerSidebar({
 
         {/* Message input */}
         {isAuthenticated ? (
-          <div className="flex gap-2">
-            <Input
-              placeholder="Введите сообщение..."
-              value={newMessage}
-              onChange={(e) => setNewMessage(e.target.value)}
-              onKeyPress={handleKeyPress}
-              data-testid="input-message"
-              className="flex-1"
-            />
-            <Button
-              size="icon"
-              onClick={handleSendMessage}
-              disabled={!newMessage.trim()}
-              data-testid="button-send-message"
-            >
-              <Send className="h-4 w-4" />
-            </Button>
-          </div>
+          <MessageInput
+            onSendMessage={(message, attachments) => {
+              const newMsg: Message = {
+                id: Date.now().toString(),
+                author: 'Вы',
+                avatar: '/assets/avatar-you.jpg',
+                content: message || `${attachments?.length} прикрепленных файлов`,
+                timestamp: new Date().toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' }),
+                isOwn: true
+              };
+              setMessages(prev => [...prev, newMsg]);
+              console.log('Message sent:', message, attachments);
+            }}
+            placeholder="Введите сообщение..."
+            compact={true}
+          />
         ) : (
           <div className="text-center p-3 bg-muted rounded-lg">
             <p className="text-sm text-muted-foreground">
