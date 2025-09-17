@@ -6,12 +6,14 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { AuthProvider } from "@/contexts/AuthContext";
 import MainApp from "@/components/MainApp";
+import PostViewPage from "@/pages/post-view";
 import NotFound from "@/pages/not-found";
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={MainApp} />
+      <Route path="/post/:id" component={PostViewPage} />
       {/* Fallback to 404 */}
       <Route component={NotFound} />
     </Switch>

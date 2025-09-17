@@ -3,9 +3,11 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Heart, MessageCircle, Repeat2, Share } from 'lucide-react';
+import { useLocation } from 'wouter';
 
 interface BlogPostProps {
   id: string;
+  title: string;
   author: string;
   username: string;
   avatar: string;
@@ -19,7 +21,8 @@ interface BlogPostProps {
 }
 
 export default function BlogPost({ 
-  id, 
+  id,
+  title,
   author, 
   username, 
   avatar, 
@@ -33,6 +36,7 @@ export default function BlogPost({
 }: BlogPostProps) {
   const [isLiked, setIsLiked] = useState(false);
   const [likesCount, setLikesCount] = useState(initialLikes);
+  const [location, navigate] = useLocation();
 
   const handleLike = () => {
     if (isLiked) {
@@ -42,6 +46,10 @@ export default function BlogPost({
     }
     setIsLiked(!isLiked);
     console.log(`Like toggled for post ${id}`);
+  };
+
+  const handleViewPost = () => {
+    navigate(`/post/${id}`);
   };
 
   return (
@@ -63,9 +71,24 @@ export default function BlogPost({
           </div>
         </div>
 
-        {/* Content */}
+        {/* Title */}
         <div className="mb-4">
-          <p className="text-card-foreground leading-relaxed mb-3">{content}</p>
+          <h2 
+            className="text-xl font-bold text-card-foreground mb-3 cursor-pointer hover:text-primary transition-colors"
+            onClick={handleViewPost}
+            data-testid={`text-title-${id}`}
+          >
+            {title}
+          </h2>
+
+          {/* Content preview */}
+          <p 
+            className="text-card-foreground leading-relaxed mb-3 cursor-pointer hover:text-muted-foreground transition-colors"
+            onClick={handleViewPost}
+            data-testid={`text-content-${id}`}
+          >
+            {content}
+          </p>
           
           {/* Tags */}
           {tags.length > 0 && (
@@ -109,7 +132,7 @@ export default function BlogPost({
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => console.log(`Comment clicked for post ${id}`)}
+            onClick={handleViewPost}
             data-testid={`button-comment-${id}`}
             className="gap-2 hover-elevate"
           >
