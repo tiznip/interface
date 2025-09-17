@@ -7,6 +7,7 @@ import { ThemeProvider } from "@/contexts/ThemeContext";
 import { AuthProvider } from "@/contexts/AuthContext";
 import MainApp from "@/components/MainApp";
 import PostViewPage from "@/pages/post-view";
+import CreatePostPage from "@/pages/create-post";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -14,6 +15,7 @@ function Router() {
     <Switch>
       <Route path="/" component={MainApp} />
       <Route path="/post/:id" component={PostViewPage} />
+      <Route path="/create-post" component={CreatePostPage} />
       {/* Fallback to 404 */}
       <Route component={NotFound} />
     </Switch>

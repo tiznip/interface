@@ -1,4 +1,7 @@
 import { useState } from 'react';
+import { useLocation } from 'wouter';
+import { Button } from '@/components/ui/button';
+import { Plus, PenTool } from 'lucide-react';
 import Header from './Header';
 import BlogFeed from './BlogFeed';
 import MessengerSidebar from './MessengerSidebar';
@@ -12,6 +15,7 @@ export default function MainApp() {
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [isFullscreenChatOpen, setIsFullscreenChatOpen] = useState(false);
   const [messengerState, setMessengerState] = useState<'normal' | 'collapsed' | 'hidden'>('normal');
+  const [, navigate] = useLocation();
 
   const handleMessengerToggle = () => {
     setMessengerState(prev => prev === 'collapsed' ? 'normal' : 'collapsed');
@@ -56,6 +60,22 @@ export default function MainApp() {
                 </button>
               </div>
             )}
+
+            {/* Create Post Button */}
+            <div className="mb-6 flex justify-between items-center">
+              <div>
+                <h1 className="text-2xl font-bold text-foreground">Блог</h1>
+                <p className="text-muted-foreground">Делитесь своими мыслями и идеями</p>
+              </div>
+              <Button 
+                onClick={() => navigate('/create-post')} 
+                className="gap-2 hover-elevate"
+                data-testid="button-create-post"
+              >
+                <PenTool className="h-4 w-4" />
+                Создать пост
+              </Button>
+            </div>
 
             <BlogFeed />
           </div>
