@@ -7,15 +7,9 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ChevronLeft, ChevronRight, Maximize2, Minimize2, Send, X } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import MessageInput from './MessageInput';
+import { useChannelChat } from '@/hooks/use-channel-chat';
 
-interface Message {
-  id: string;
-  author: string;
-  avatar: string;
-  content: string;
-  timestamp: string;
-  isOwn: boolean;
-}
+// Удалено: используем типы из хука useChannelChat
 
 interface MessengerSidebarProps {
   isCollapsed: boolean;
@@ -30,34 +24,13 @@ export default function MessengerSidebar({
   onFullscreen, 
   onClose 
 }: MessengerSidebarProps) {
-  const { isAuthenticated } = useAuth();
-  const [messages, setMessages] = useState<Message[]>([
-    // todo: remove mock functionality - demo messages
-    {
-      id: '1',
-      author: 'Анна Волкова',
-      avatar: '/assets/avatar-anna.jpg',
-      content: 'Отличная статья про React! Очень помогла разобраться с хуками',
-      timestamp: '14:23',
-      isOwn: false
-    },
-    {
-      id: '2',
-      author: 'Вы',
-      avatar: '/assets/avatar-you.jpg',
-      content: 'Спасибо! Рад что понравилось 😊',
-      timestamp: '14:25',
-      isOwn: true
-    },
-    {
-      id: '3',
-      author: 'Игорь Петров',
-      avatar: '/assets/avatar-igor.jpg',
-      content: 'Кто-нибудь пробовал новую версию NextJS?',
-      timestamp: '14:27',
-      isOwn: false
-    }
-  ]);
+  const { isAuthenticated, user } = useAuth();
+  
+  // Используем общий канал для мессенджера
+  const { messages, isLoading, sendMessage, isSending } = useChannelChat({
+    channelId: 'general',
+    enableWebSocket: false
+  });
 
 
   if (isCollapsed) {
@@ -117,48 +90,59 @@ export default function MessengerSidebar({
         {/* Messages */}
         <ScrollArea className="flex-1 mb-4">
           <div className="space-y-3">
-            {messages.map(message => (
-              <div
-                key={message.id}
-                className={`flex gap-2 ${message.isOwn ? 'flex-row-reverse' : ''}`}
-              >
-                <Avatar className="h-8 w-8 flex-shrink-0">
-                  <AvatarImage src={message.avatar} alt={message.author} />
-                  <AvatarFallback>{message.author[0]}</AvatarFallback>
-                </Avatar>
-                <div className={`flex flex-col ${message.isOwn ? 'items-end' : ''}`}>
-                  <div className={`px-3 py-2 rounded-lg max-w-[200px] ${
-                    message.isOwn 
-                      ? 'bg-primary text-primary-foreground' 
-                      : 'bg-muted'
-                  }`}>
-                    <p className="text-sm">{message.content}</p>
-                  </div>
-                  <div className="flex items-center gap-2 mt-1">
-                    <span className="text-xs text-muted-foreground">{message.author}</span>
-                    <span className="text-xs text-muted-foreground">•</span>
-                    <span className="text-xs text-muted-foreground">{message.timestamp}</span>
-                  </div>
-                </div>
+{isLoading ? (
+              <div className="text-center py-4">
+                <span className="text-sm text-muted-foreground">Загрузка сообщений...</span>
               </div>
-            ))}
+            ) : (
+              messages.map(message => {
+                const isOwn = user && message.authorId === user.id;
+                const authorName = message.author ? 
+                  `${message.author.firstName || ''} ${message.author.lastName || ''}`.trim() || message.author.username 
+                  : 'Неизвестный пользователь';
+                const timestamp = new Date(message.createdAt).toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' });
+                
+                return (
+                  <div
+                    key={message.id}
+                    className={`flex gap-2 ${isOwn ? 'flex-row-reverse' : ''}`}
+                  >
+                    <Avatar className="h-8 w-8 flex-shrink-0">
+                      <AvatarImage src={message.author?.avatar || undefined} alt={authorName} />
+                      <AvatarFallback>{authorName[0]?.toUpperCase()}</AvatarFallback>
+                    </Avatar>
+                    <div className={`flex flex-col ${isOwn ? 'items-end' : ''}`}>
+                      <div className={`px-3 py-2 rounded-lg max-w-[200px] ${
+                        isOwn 
+                          ? 'bg-primary text-primary-foreground' 
+                          : 'bg-muted'
+                      }`}>
+                        <p className="text-sm">{message.content}</p>
+                      </div>
+                      <div className="flex items-center gap-2 mt-1">
+                        <span className="text-xs text-muted-foreground">{authorName}</span>
+                        <span className="text-xs text-muted-foreground">•</span>
+                        <span className="text-xs text-muted-foreground">{timestamp}</span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            )}
           </div>
         </ScrollArea>
 
         {/* Message input */}
-        {isAuthenticated ? (
+        {isAuthenticated && user ? (
           <MessageInput
-            onSendMessage={(message, attachments) => {
-              const newMsg: Message = {
-                id: Date.now().toString(),
-                author: 'Вы',
-                avatar: '/assets/avatar-you.jpg',
-                content: message || `${attachments?.length} прикрепленных файлов`,
-                timestamp: new Date().toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' }),
-                isOwn: true
-              };
-              setMessages(prev => [...prev, newMsg]);
-              console.log('Message sent:', message, attachments);
+            onSendMessage={(content, attachments) => {
+              if (content || (attachments && attachments.length > 0)) {
+                sendMessage(
+                  content || `${attachments?.length} прикрепленных файлов`,
+                  user.id,
+                  attachments?.map(a => a.name) || undefined
+                );
+              }
             }}
             placeholder="Введите сообщение..."
             compact={true}

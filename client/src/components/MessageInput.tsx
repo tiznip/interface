@@ -238,17 +238,80 @@ export default function MessageInput({ onSendMessage, placeholder = "Введи�
       )}
 
       {/* Message input */}
-      <div className="flex gap-2">
-        {compact ? (
-          <Input
-            placeholder={placeholder}
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            onKeyPress={handleKeyPress}
-            data-testid="input-message"
-            className="flex-1"
-          />
-        ) : (
+      {compact ? (
+        /* Компактная версия: поле ввода на всю ширину, кнопка отправки в одной строке */
+        <div className="space-y-2">
+          {/* Основная строка: поле ввода + кнопка отправки */}
+          <div className="flex gap-2">
+            <Input
+              placeholder={placeholder}
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              onKeyPress={handleKeyPress}
+              data-testid="input-message"
+              className="flex-1"
+            />
+            <Button
+              onClick={handleSend}
+              disabled={!message.trim() && attachments.length === 0}
+              data-testid="button-send-message"
+              size="icon"
+              type="button"
+            >
+              <Send className="h-4 w-4" />
+            </Button>
+          </div>
+          
+          {/* Вторая строка: управляющие кнопки в горизонтальном ряду */}
+          <div className="flex justify-center gap-1">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowEmojiPicker(!showEmojiPicker)}
+              data-testid="button-emoji"
+              className={`h-7 px-2 ${showEmojiPicker ? 'bg-muted' : ''}`}
+              type="button"
+            >
+              <Smile className="h-3 w-3" />
+            </Button>
+
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowAttachmentMenu(!showAttachmentMenu)}
+              data-testid="button-attachment"
+              className={`h-7 px-2 ${showAttachmentMenu ? 'bg-muted' : ''}`}
+              type="button"
+            >
+              <Paperclip className="h-3 w-3" />
+            </Button>
+
+            <Button
+              variant={isRecording && recordingType === 'audio' ? 'destructive' : 'ghost'}
+              size="sm"
+              onClick={() => handleRecording('audio')}
+              data-testid="button-record-audio"
+              className={`h-7 px-2 ${isRecording && recordingType === 'audio' ? 'animate-pulse' : ''}`}
+              type="button"
+            >
+              <Mic className="h-3 w-3" />
+            </Button>
+
+            <Button
+              variant={isRecording && recordingType === 'video' ? 'destructive' : 'ghost'}
+              size="sm"
+              onClick={() => handleRecording('video')}
+              data-testid="button-record-video"
+              className={`h-7 px-2 ${isRecording && recordingType === 'video' ? 'animate-pulse' : ''}`}
+              type="button"
+            >
+              <Camera className="h-3 w-3" />
+            </Button>
+          </div>
+        </div>
+      ) : (
+        /* Полная версия: прежняя компоновка */
+        <div className="flex gap-2">
           <Textarea
             placeholder={placeholder}
             value={message}
@@ -258,67 +321,64 @@ export default function MessageInput({ onSendMessage, placeholder = "Введи�
             className="flex-1 min-h-[40px] max-h-32 resize-none"
             rows={1}
           />
-        )}
 
-        {/* Control buttons */}
-        <div className="flex items-end gap-1">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setShowEmojiPicker(!showEmojiPicker)}
-            data-testid="button-emoji"
-            className={showEmojiPicker ? 'bg-muted' : ''}
-            type="button"
-          >
-            <Smile className="h-4 w-4" />
-          </Button>
+          <div className="flex items-end gap-1">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setShowEmojiPicker(!showEmojiPicker)}
+              data-testid="button-emoji"
+              className={showEmojiPicker ? 'bg-muted' : ''}
+              type="button"
+            >
+              <Smile className="h-4 w-4" />
+            </Button>
 
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setShowAttachmentMenu(!showAttachmentMenu)}
-            data-testid="button-attachment"
-            className={showAttachmentMenu ? 'bg-muted' : ''}
-            type="button"
-          >
-            <Paperclip className="h-4 w-4" />
-          </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setShowAttachmentMenu(!showAttachmentMenu)}
+              data-testid="button-attachment"
+              className={showAttachmentMenu ? 'bg-muted' : ''}
+              type="button"
+            >
+              <Paperclip className="h-4 w-4" />
+            </Button>
 
-          {/* Audio recording */}
-          <Button
-            variant={isRecording && recordingType === 'audio' ? 'destructive' : 'ghost'}
-            size="icon"
-            onClick={() => handleRecording('audio')}
-            data-testid="button-record-audio"
-            className={isRecording && recordingType === 'audio' ? 'animate-pulse' : ''}
-            type="button"
-          >
-            <Mic className="h-4 w-4" />
-          </Button>
+            <Button
+              variant={isRecording && recordingType === 'audio' ? 'destructive' : 'ghost'}
+              size="icon"
+              onClick={() => handleRecording('audio')}
+              data-testid="button-record-audio"
+              className={isRecording && recordingType === 'audio' ? 'animate-pulse' : ''}
+              type="button"
+            >
+              <Mic className="h-4 w-4" />
+            </Button>
 
-          {/* Video recording */}
-          <Button
-            variant={isRecording && recordingType === 'video' ? 'destructive' : 'ghost'}
-            size="icon"
-            onClick={() => handleRecording('video')}
-            data-testid="button-record-video"
-            className={isRecording && recordingType === 'video' ? 'animate-pulse' : ''}
-            type="button"
-          >
-            <Camera className="h-4 w-4" />
-          </Button>
+            <Button
+              variant={isRecording && recordingType === 'video' ? 'destructive' : 'ghost'}
+              size="icon"
+              onClick={() => handleRecording('video')}
+              data-testid="button-record-video"
+              className={isRecording && recordingType === 'video' ? 'animate-pulse' : ''}
+              type="button"
+            >
+              <Camera className="h-4 w-4" />
+            </Button>
 
-          <Button
-            onClick={handleSend}
-            disabled={!message.trim() && attachments.length === 0}
-            data-testid="button-send-message"
-            size="icon"
-            type="button"
-          >
-            <Send className="h-4 w-4" />
-          </Button>
+            <Button
+              onClick={handleSend}
+              disabled={!message.trim() && attachments.length === 0}
+              data-testid="button-send-message"
+              size="icon"
+              type="button"
+            >
+              <Send className="h-4 w-4" />
+            </Button>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Recording indicator */}
       {isRecording && (
